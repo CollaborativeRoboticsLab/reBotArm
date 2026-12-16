@@ -36,6 +36,12 @@ def _workspace_root() -> Path:
     for parent in here.parents:
         if (parent / "third_party" / "reBotArm_control_py").is_dir():
             return parent
+        source_dir = parent / "src"
+        if source_dir.is_dir():
+            for sdk_package in sorted(source_dir.glob("*/third_party/reBotArm_control_py/reBotArm_control_py")):
+                repository = sdk_package.parents[2]
+                if (repository / "rebotarmcontroller" / "package.xml").is_file():
+                    return repository
     return here.parents[3]
 
 
@@ -44,8 +50,7 @@ def _ensure_rebot_sdk_in_syspath() -> Path:
     if not (root / "reBotArm_control_py").is_dir():
         raise FileNotFoundError(
             f"Cannot find reBotArm_control_py at {root}. Clone it first:\n"
-            "  git clone https://github.com/vectorBH6/reBotArm_control_py.git "
-            "third_party/reBotArm_control_py"
+            "  git submodule update --init --recursive"
         )
     root_str = str(root)
     if root_str not in sys.path:

@@ -1,7 +1,30 @@
 import math
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
+from rebotarmcontroller import hardware_config
 from rebotarmcontroller.hardware_manager import HardwareManager
+
+
+class SdkLookupTest(unittest.TestCase):
+    def test_source_and_installed_layouts_find_sdk(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            repository = workspace / "src" / "renamed-rebotarm"
+            package = repository / "rebotarmcontroller"
+            (package / "rebotarmcontroller").mkdir(parents=True)
+            (package / "package.xml").touch()
+            (repository / "third_party" / "reBotArm_control_py" / "reBotArm_control_py").mkdir(parents=True)
+            source_module = package / "rebotarmcontroller" / "hardware_config.py"
+            installed_module = (
+                workspace / "install" / "rebotarmcontroller" / "lib" / "python3.12"
+                / "site-packages" / "rebotarmcontroller" / "hardware_config.py"
+            )
+            for module in (source_module, installed_module):
+                with self.subTest(module=module), patch.object(hardware_config, "__file__", str(module)):
+                    self.assertEqual(hardware_config._workspace_root(), repository)
 
 
 class GripperPositionLimitTest(unittest.TestCase):
