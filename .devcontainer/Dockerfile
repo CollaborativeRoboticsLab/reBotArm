@@ -22,16 +22,16 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
     ros-${ROS_DISTRO}-xacro \
     ros-${ROS_DISTRO}-moveit \
     ros-${ROS_DISTRO}-moveit-configs-utils \
-    ros-${ROS_DISTRO}-pinocchio \
     ros-${ROS_DISTRO}-ros2-control \
     ros-${ROS_DISTRO}-ros2-controllers \
     ros-${ROS_DISTRO}-rosbridge-server \
     ros-${ROS_DISTRO}-tf-transformations \
     && rm -rf /var/lib/apt/lists/*
 
-RUN python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed 'numpy<3' \
+RUN python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed 'numpy>=2,<3' \
     && python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed \
-    'mujoco==3.10.0' 'cadquery==2.5.2' scipy fastmcp
+    'numpy>=2,<3' 'mujoco==3.10.0' 'cadquery==2.5.2' scipy fastmcp \
+    'pin>=3.9.0' 'motorbridge==0.6.1' 'meshcat>=0.3.2' 'matplotlib>=3.10.0'
 
 RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
