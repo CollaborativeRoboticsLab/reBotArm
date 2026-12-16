@@ -29,6 +29,7 @@ class reBotArmController(Node):
         self.declare_parameter("cmd_arbitration", "reject")
         self.declare_parameter("frame_id", "base_link")
         self.declare_parameter("ee_frame_id", "end_link")
+        self.declare_parameter("home_on_startup", True)
         self.declare_parameter("disable_after_safe_home", True)
 
         hardware_config = self.get_parameter("hardware_config").value or None
@@ -52,6 +53,16 @@ class reBotArmController(Node):
             channel=channel,
         )
         self.hardware.connect()
+        if self.get_parameter("home_on_startup").value:
+            self.get_logger().warn("Moving the arm to safe home on startup")
+            try:
+                self.hardware.safe_home()
+            except BaseException:
+                try:
+                    self.hardware.disable()
+                except Exception as exc:
+                    self.get_logger().error(f"Failed to disable after startup homing failure: {exc}")
+                raise
 
         self.joint_state_publisher = JointStatePublisher(
             self,
@@ -89,11 +100,13 @@ def main(args=None) -> None:
     executor.add_node(node)
     try:
         executor.spin()
+    except KeyboardInterrupt:
+        pass
     finally:
         node.shutdown()
         executor.shutdown()
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":

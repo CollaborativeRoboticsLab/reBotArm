@@ -53,6 +53,7 @@ def generate_launch_description():
     use_rviz = LaunchConfiguration("use_rviz")
     frame_id = LaunchConfiguration("frame_id")
     ee_frame_id = LaunchConfiguration("ee_frame_id")
+    home_on_startup = LaunchConfiguration("home_on_startup")
     disable_after_safe_home = LaunchConfiguration("disable_after_safe_home")
     effective_model = LaunchConfiguration("effective_model")
 
@@ -90,6 +91,7 @@ def generate_launch_description():
             DeclareLaunchArgument("use_rviz", default_value="false"),
             DeclareLaunchArgument("frame_id", default_value="base_link"),
             DeclareLaunchArgument("ee_frame_id", default_value=""),
+            DeclareLaunchArgument("home_on_startup", default_value="true"),
             DeclareLaunchArgument("disable_after_safe_home", default_value="true"),
             OpaqueFunction(function=_resolve_effective_model),
             Node(
@@ -97,6 +99,7 @@ def generate_launch_description():
                 executable="reBotArmController",
                 name="reBotArmController",
                 output="screen",
+                sigterm_timeout="30",
                 on_exit=Shutdown(reason="reBotArmController exited"),
                 parameters=[
                     {
@@ -108,6 +111,10 @@ def generate_launch_description():
                         "arm_namespace": arm_namespace,
                         "frame_id": frame_id,
                         "ee_frame_id": ee_frame_id,
+                        "home_on_startup": ParameterValue(
+                            home_on_startup,
+                            value_type=bool,
+                        ),
                         "disable_after_safe_home": ParameterValue(
                             disable_after_safe_home,
                             value_type=bool,

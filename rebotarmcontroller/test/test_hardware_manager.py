@@ -2,10 +2,73 @@ import math
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
+import rclpy
 from rebotarmcontroller import hardware_config
+from rebotarmcontroller import rebotarm_controller
 from rebotarmcontroller.hardware_manager import HardwareManager
+
+
+class ControllerStartupTest(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(rclpy.try_shutdown)
+
+    def _create_controller(self, args=None, fail_home=False):
+        rclpy.init(args=args)
+        patches = (
+            patch.object(rebotarm_controller, "HardwareManager"),
+            patch.object(rebotarm_controller, "JointStatePublisher"),
+            patch.object(rebotarm_controller, "ArmServices"),
+            patch.object(rebotarm_controller, "ArmActions"),
+            patch.object(rebotarm_controller, "MotorPassthrough"),
+        )
+        mocks = [self.enterContext(patcher) for patcher in patches]
+        hardware = mocks[0].return_value
+        hardware.joint_names = ["joint1"]
+        if fail_home:
+            hardware.safe_home.side_effect = RuntimeError("homing failed")
+        if fail_home:
+            with self.assertRaisesRegex(RuntimeError, "homing failed"):
+                rebotarm_controller.reBotArmController()
+            return hardware
+        node = rebotarm_controller.reBotArmController()
+        self.addCleanup(node.destroy_node)
+        return hardware
+
+    def test_startup_connects_then_homes(self):
+        hardware = self._create_controller()
+        self.assertEqual(hardware.method_calls[:2], [call.connect(), call.safe_home()])
+
+    def test_startup_homing_can_be_disabled(self):
+        hardware = self._create_controller(
+            args=["--ros-args", "-p", "home_on_startup:=false"]
+        )
+        hardware.connect.assert_called_once_with()
+        hardware.safe_home.assert_not_called()
+
+    def test_failed_homing_disables_hardware(self):
+        hardware = self._create_controller(fail_home=True)
+        self.assertEqual(
+            hardware.method_calls[:3], [call.connect(), call.safe_home(), call.disable()]
+        )
+
+
+class ControllerShutdownTest(unittest.TestCase):
+    def test_keyboard_interrupt_cleans_up_without_double_shutdown(self):
+        with (
+            patch.object(rebotarm_controller.rclpy, "init"),
+            patch.object(rebotarm_controller.rclpy, "try_shutdown") as try_shutdown,
+            patch.object(rebotarm_controller, "reBotArmController") as controller,
+            patch.object(rebotarm_controller, "MultiThreadedExecutor") as executor,
+        ):
+            executor.return_value.spin.side_effect = KeyboardInterrupt
+            rebotarm_controller.main()
+
+        controller.return_value.shutdown.assert_called_once_with()
+        executor.return_value.shutdown.assert_called_once_with()
+        controller.return_value.destroy_node.assert_called_once_with()
+        try_shutdown.assert_called_once_with()
 
 
 class SdkLookupTest(unittest.TestCase):

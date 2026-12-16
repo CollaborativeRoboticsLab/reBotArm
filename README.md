@@ -59,12 +59,15 @@ the host. If the interface is already up, check its bitrate before changing it.
 
 **The following command connects to real hardware.** Clear the workspace,
 secure the arm, and be ready to stop it before launching. The default model is
-DM, so select RS explicitly:
+DM, so select RS explicitly. Startup enables the arm, closes the gripper, and
+moves to safe home. Shutdown also homes the arm and disables it by default:
 
 ```bash
 source install/setup.bash
 ros2 launch rebotarm_bringup bringup.launch.py model:=rs channel:=can0
 ```
+
+To skip startup homing, add `home_on_startup:=false` to the launch command.
 
 In another sourced terminal, inspect the published joint states:
 
@@ -110,16 +113,15 @@ ros2 service call /rebotarm/disable std_srvs/srv/Trigger
 ## MoveIt
 
 Before starting MoveIt, ensure the hardware bringup is running and the arm is enabled.
-
-Then move the arm to the safe home position using the previously described service call.
+Startup homes the arm by default. To home it again, use the service call below.
 
 ```bash
 source install/setup.bash
 ros2 service call /rebotarm/safe_home std_srvs/srv/Trigger
 ```
 
-> Note: Starting from safe_home position avoids joint angles reading outside their moveit specified limits.
-> Otherwise joints reading result in negative values and break MoveIt constraints and planning.
+> Note: Check the published joint states if MoveIt reports a start state outside
+> its configured limits; homing does not guarantee every reading is in range.
 
 To use MoveIt with the real arm, keep the hardware bringup running in its
 terminal. Confirm `/rebotarm/joint_states` is publishing, then launch MoveIt in
