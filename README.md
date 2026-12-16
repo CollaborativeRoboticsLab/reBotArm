@@ -42,7 +42,7 @@ The container installs the Python dependencies separately. The SDK currently
 declares Python `<3.12`; the Jazzy container uses its source checkout directly,
 so complete hardware operation on Python 3.12 is not yet validated.
 
-## B601-RS Hardware
+## Hardware connection and startup
 
 Connect the RS arm and its USB-to-CAN adapter. RS uses SocketCAN, so the adapter
 appears as a network interface such as `can0`, not necessarily a serial device.
@@ -72,9 +72,9 @@ In another sourced terminal, inspect the published joint states:
 ros2 topic echo --once /rebotarm/joint_states
 ```
 
-## Initialization
+## Robot Initialization
 
-1. Enable the arm:
+1. Enable the arm (This is supported to happen automatically on startup)
 
 ```bash
 source install/setup.bash
@@ -96,22 +96,30 @@ defaults to `mit`.
 3. Close the gripper and return to safe home:
 
 ```bash
+source install/setup.bash
 ros2 service call /rebotarm/safe_home std_srvs/srv/Trigger
 ```
 
-4. Disable the arm:
-
-```bash
-ros2 service call /rebotarm/disable std_srvs/srv/Trigger
-```
-## MoveIt
-
-For simulated RS hardware, stop the real hardware bringup first, then run:
+4. Disable the arm (This is supported to happen automatically on shutdown/node exit)
 
 ```bash
 source install/setup.bash
-ros2 launch rebotarm_moveit_config demo.launch.py model:=rs
+ros2 service call /rebotarm/disable std_srvs/srv/Trigger
 ```
+
+## MoveIt
+
+Before starting MoveIt, ensure the hardware bringup is running and the arm is enabled.
+
+Then move the arm to the safe home position using the previously described service call.
+
+```bash
+source install/setup.bash
+ros2 service call /rebotarm/safe_home std_srvs/srv/Trigger
+```
+
+> Note: Starting from safe_home position avoids joint angles reading outside their moveit specified limits.
+> Otherwise joints reading result in negative values and break MoveIt constraints and planning.
 
 To use MoveIt with the real arm, keep the hardware bringup running in its
 terminal. Confirm `/rebotarm/joint_states` is publishing, then launch MoveIt in
@@ -120,6 +128,13 @@ another sourced terminal:
 ```bash
 source install/setup.bash
 ros2 launch rebotarm_moveit_config hardware.launch.py model:=rs
+```
+
+For simulated RS hardware, stop the real hardware bringup first, then run:
+
+```bash
+source install/setup.bash
+ros2 launch rebotarm_moveit_config demo.launch.py model:=rs
 ```
 
 Plan and inspect trajectories before execution. Executing a trajectory in the
