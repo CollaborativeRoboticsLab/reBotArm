@@ -13,6 +13,7 @@ RUN apt-get update && apt-get upgrade -y \
 RUN apt-get update && apt-get install --no-install-recommends -y \
     sudo \
     git \
+    iproute2 \
     python3-colcon-common-extensions \
     python3-pip \
     ros-${ROS_DISTRO}-joint-state-publisher-gui \
@@ -29,7 +30,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
     && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed 'numpy<3' \
-    && python3 -m pip install --break-system-packages --no-cache-dir \
+    && python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed \
     'mujoco==3.10.0' 'cadquery==2.5.2' scipy fastmcp
 
 RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
