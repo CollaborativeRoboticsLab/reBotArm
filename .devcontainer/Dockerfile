@@ -21,11 +21,16 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
     ros-${ROS_DISTRO}-xacro \
     ros-${ROS_DISTRO}-moveit \
     ros-${ROS_DISTRO}-moveit-configs-utils \
+    ros-${ROS_DISTRO}-pinocchio \
+    ros-${ROS_DISTRO}-ros2-control \
+    ros-${ROS_DISTRO}-ros2-controllers \
+    ros-${ROS_DISTRO}-rosbridge-server \
+    ros-${ROS_DISTRO}-tf-transformations \
     && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed 'numpy<3' \
     && python3 -m pip install --break-system-packages --no-cache-dir \
-    'mujoco==3.10.0' 'cadquery==2.5.2' scipy
+    'mujoco==3.10.0' 'cadquery==2.5.2' scipy fastmcp
 
 RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
@@ -39,9 +44,8 @@ RUN rosdep update
 # Source the ROS setup file
 RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> ~/.bashrc
 
-# Clone additional repositories
-RUN git clone https://github.com/CollaborativeRoboticsLab/reBotArm-monitor.git
-RUN git clone https://github.com/CollaborativeRoboticsLab/reBotArm-dev.git
-
 # make sure folders exist
 WORKDIR /home/$USERNAME/colcon_ws/src
+
+# Clone additional repositories
+RUN git clone https://github.com/CollaborativeRoboticsLab/reBotArm-monitor.git

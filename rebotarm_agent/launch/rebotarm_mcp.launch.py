@@ -1,6 +1,6 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import EnvironmentVariable, LaunchConfiguration
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
@@ -21,14 +21,10 @@ def generate_launch_description():
             DeclareLaunchArgument("transport", default_value="streamable-http"),
             DeclareLaunchArgument(
                 "python_executable",
-                default_value=[
-                    EnvironmentVariable("HOME"),
-                    "/reBot_Arm_Mujoco-RS/rebotarm_ros2/.venv/bin/python3",
-                ],
+                default_value="python3",
                 description=(
-                    "Python interpreter used to run the MCP server. The default "
-                    "points at the workspace virtualenv so fastmcp is importable "
-                    "on Ubuntu 24.04 / ROS2 Jazzy."
+                    "Python interpreter used to run the MCP server. It must have "
+                    "access to ROS 2 and fastmcp."
                 ),
             ),
             Node(

@@ -1,0 +1,4 @@
+[submodule "third_party/reBotArm_control_py"]
+	path = third_party/reBotArm_control_py
+	url = https://github.com/CollaborativeRoboticsLab/reBotArm-control.git
+	branch = main

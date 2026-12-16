@@ -33,13 +33,10 @@ def generate_launch_description():
             DeclareLaunchArgument("temperature", default_value="0.1"),
             DeclareLaunchArgument(
                 "python_executable",
-                default_value=[
-                    EnvironmentVariable("HOME"),
-                    "/reBot_Arm_Mujoco-DM/reBotArmController_ROS2-main/.venv/bin/python3",
-                ],
+                default_value="python3",
                 description=(
-                    "Python interpreter used to run the text agent. The default "
-                    "points at the workspace virtualenv so fastmcp is importable."
+                    "Python interpreter used to run the text agent. It must have "
+                    "access to ROS 2 and fastmcp."
                 ),
             ),
             Node(

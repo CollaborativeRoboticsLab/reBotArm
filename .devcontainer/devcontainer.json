@@ -1,5 +1,5 @@
 {
-  "name": "reBot-DevArm Jazzy",
+  "name": "reBotArm Jazzy",
   "dockerFile": "Dockerfile",
   "remoteUser": "ubuntu",
   "containerEnv": {
@@ -13,6 +13,7 @@
   ],
   "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/colcon_ws/src/${localWorkspaceFolderBasename},type=bind",
   "workspaceFolder": "/home/ubuntu/colcon_ws",
+  "postCreateCommand": ["git", "-C", "/home/ubuntu/colcon_ws/src/${localWorkspaceFolderBasename}", "submodule", "update", "--init", "--recursive"],
   "mounts": [
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.bash_history,target=/home/ubuntu/.bash_history,type=bind",
     "source=${localWorkspaceFolder}/.vscode,target=/home/ubuntu/colcon_ws/.vscode,type=bind",

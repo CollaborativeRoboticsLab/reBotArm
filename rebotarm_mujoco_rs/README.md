@@ -5,6 +5,14 @@ and 0–50 mm travel per finger. The loader shares the meshes in the installed R
 description from `rebotarm_bringup`. The arm XML follows the
 [reBot-DevArm RS model](https://github.com/Seeed-Projects/reBot-DevArm/tree/main/Rebot_Arm_description/RS).
 
+Install the MuJoCo Python package in the Python environment used by the ROS
+node before launching this package (the Jazzy development container already
+includes it). On Ubuntu 24.04, to install it into the system Python:
+
+```bash
+python3 -m pip install --break-system-packages 'mujoco==3.10.0'
+```
+
 The wrapper does not open SocketCAN or send hardware commands. It subscribes to
 ROS `JointState`, so the real arm continues to have a single owner: the
 `reBotArmController` node.

@@ -49,6 +49,11 @@ The workspace contains seven ROS2 packages:
 | `rebotarm_mujoco_rs` | MuJoCo RS simulation and grasp environment |
 | `rebotarm_agent` | MCP and text-agent interfaces for the RS simulation |
 
+The ROS packages and bundled RS MuJoCo scene do not require a separate
+`reBotArm-dev` checkout. The real hardware driver still requires the separate
+`reBotArm_control_py` SDK and its dependencies, as described below. MuJoCo also
+requires its Python runtime; see [the simulation setup](rebotarm_mujoco_rs/README.md).
+
 ---
 
 ## Features
@@ -69,6 +74,11 @@ The workspace contains seven ROS2 packages:
 | Arm | reBot Arm B601 DM or RS |
 | Communication | DM: USB serial bridge; RS: SocketCAN interface |
 | Host | Ubuntu 22.04+, ROS2, Python 3.10+ |
+
+The packages target ROS 2 Jazzy on Ubuntu 24.04 and Humble on Ubuntu 22.04.
+Install the ROS dependencies for the features you use, including ros2_control
+and MoveIt for planning, and rosbridge for the corresponding bringup option.
+Building alone does not install runtime dependencies or verify hardware access.
 
 Wiring:
 
