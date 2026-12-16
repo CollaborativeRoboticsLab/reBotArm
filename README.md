@@ -49,8 +49,7 @@ The workspace contains seven ROS2 packages:
 | `rebotarm_mujoco_rs` | MuJoCo RS simulation and grasp environment |
 | `rebotarm_agent` | MCP and text-agent interfaces for the RS simulation |
 
-The ROS packages and bundled RS MuJoCo scene do not require a separate
-`reBotArm-dev` checkout. The real hardware driver still requires the separate
+The real hardware driver still requires the separate
 `reBotArm_control_py` SDK and its dependencies, as described below. MuJoCo also
 requires its Python runtime; see [the simulation setup](rebotarm_mujoco_rs/README.md).
 
@@ -128,19 +127,27 @@ git clone https://github.com/EclipseaHime017/reBotArmController_ROS2.git rebotar
 cd rebotarm_ros2
 ```
 
-### Step 3. Install motorbridge
+### Step 3. Install Python dependencies
 
-Install `motorbridge` from the official PyPI index:
+The Jazzy development container installs the driver's Python dependencies,
+including PyPI `pin` (Pinocchio) and `motorbridge`. For a manual Ubuntu 24.04
+installation, use:
 
 ```bash
-python3 -m pip install --user --index-url https://pypi.org/simple motorbridge
+python3 -m pip install --user --break-system-packages \
+  'numpy>=2,<3' 'pin>=3.9.0' 'motorbridge==0.6.1' \
+  'meshcat>=0.3.2' 'matplotlib>=3.10.0' 'transforms3d>=0.4.2'
 ```
 
-### Step 4. Clone the low-level SDK
+Avoid installing ROS Pinocchio in the same environment: its Python bindings
+may take precedence and conflict with NumPy 2. The SDK currently declares
+Python `<3.12`; the Jazzy setup uses the source checkout directly, so hardware
+operation on Python 3.12 still needs validation.
+
+### Step 4. Initialize the low-level SDK
 
 ```bash
-mkdir -p third_party
-git clone https://github.com/vectorBH6/reBotArm_control_py.git third_party/reBotArm_control_py
+git submodule update --init --recursive
 ```
 
 ## Build

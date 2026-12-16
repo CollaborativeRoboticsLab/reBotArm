@@ -16,6 +16,7 @@ setup(
         "motorbridge==0.6.1",
         "meshcat>=0.3.2",
         "matplotlib>=3.10.0",
+        "transforms3d>=0.4.2",
     ],
     zip_safe=True,
     maintainer="reBotArm Maintainers",

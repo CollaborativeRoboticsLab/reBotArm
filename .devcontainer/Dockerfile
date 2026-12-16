@@ -31,7 +31,8 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
 RUN python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed 'numpy>=2,<3' \
     && python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed \
     'numpy>=2,<3' 'mujoco==3.10.0' 'cadquery==2.5.2' scipy fastmcp \
-    'pin>=3.9.0' 'motorbridge==0.6.1' 'meshcat>=0.3.2' 'matplotlib>=3.10.0'
+    'pin>=3.9.0' 'motorbridge==0.6.1' 'meshcat>=0.3.2' 'matplotlib>=3.10.0' \
+    'transforms3d>=0.4.2'
 
 RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
