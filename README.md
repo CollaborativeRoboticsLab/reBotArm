@@ -1,7 +1,7 @@
 # reBot Arm ROS2 SDK
 
 <p align="center">
-  <img src="./media/rebot_arm_b601.png" alt="reBot Arm" width="720">
+  <img src="./docs/rebot_arm_b601.png" alt="reBot Arm" width="720">
 </p>
 
 <p align="center">
@@ -18,9 +18,9 @@
 
 <p align="center">
   <strong>
-    <a href="./README_zh.md">简体中文</a> &nbsp;|&nbsp;
+    <a href="./docs/README_zh.md">简体中文</a> &nbsp;|&nbsp;
     <a href="./README.md">English</a> &nbsp;|&nbsp;
-    <a href="./API_zh.md">API Reference</a>
+    <a href="./docs/API_zh.md">API Reference</a>
   </strong>
 </p>
 
@@ -35,9 +35,9 @@ wraps the current `reBotArm_control_py` Python control library into ROS2 topics,
 services and actions, providing a unified entry point for development, planning,
 RViz visualization, gravity compensation and per-motor debugging.
 
-The current RS URDF uses measured masses and centers of mass. The model totals 6.5503 kg. Each gripper finger weighs 55.9 g and has 0–50 mm of travel. [URDF source](src/rebotarm_bringup/description/RS/urdf/ReBot_Arm_RS.urdf)
+The current RS URDF uses measured masses and centers of mass. The model totals 6.5503 kg. Each gripper finger weighs 55.9 g and has 0–50 mm of travel. [URDF source](rebotarm_bringup/description/RS/urdf/ReBot_Arm_RS.urdf)
 
-The workspace contains five ROS2 packages:
+The workspace contains seven ROS2 packages:
 
 | Package | Purpose |
 |---|---|
@@ -46,6 +46,8 @@ The workspace contains five ROS2 packages:
 | `rebotarm_bringup` | Launch files, configs, URDF and RViz resources |
 | `rebotarm_moveit_config` | MoveIt 2 config, SRDF, ros2_control and RViz config |
 | `rebotarm_moveit_demos` | MoveIt 2 demos, including pick-place and rectangle drawing |
+| `rebotarm_mujoco_rs` | MuJoCo RS simulation and grasp environment |
+| `rebotarm_agent` | MCP and text-agent interfaces for the RS simulation |
 
 ---
 
@@ -161,37 +163,37 @@ rebotarmcontroller MoveToPose
 ```text
 rebotarm_ros2/
 ├── README.md
-├── README_zh.md
-├── API_zh.md
-├── PLAN.md
-├── instruction.md
-└── src/
-    ├── rebotarm_msgs/
-    │   ├── msg/
-    │   ├── srv/
-    │   └── action/
-    ├── rebotarmcontroller/
-    │   ├── rebotarmcontroller/
-    │   │   ├── rebotarm_controller.py
-    │   │   ├── hardware_manager.py
-    │   │   ├── ros_publishers.py
-    │   │   ├── ros_services.py
-    │   │   ├── ros_actions.py
-    │   │   ├── motor_passthrough.py
-    │   │   ├── conversions.py
-    │   │   └── examples/
-    ├── rebotarm_bringup/
-    │   ├── launch/
-    │   ├── config/
-    │   ├── description/
-    │   └── rviz/
-    ├── rebotarm_moveit_config/
-    │   ├── config/
-    │   └── launch/
-    └── rebotarm_moveit_demos/
-        ├── config/
-        ├── launch/
-        └── rebotarm_moveit_demos/
+├── docs/
+│   ├── README_zh.md
+│   └── API_zh.md
+├── rebotarm_msgs/
+│   ├── msg/
+│   ├── srv/
+│   └── action/
+├── rebotarmcontroller/
+│   └── rebotarmcontroller/
+│       ├── rebotarm_controller.py
+│       ├── hardware_manager.py
+│       ├── ros_publishers.py
+│       ├── ros_services.py
+│       ├── ros_actions.py
+│       ├── motor_passthrough.py
+│       ├── conversions.py
+│       └── examples/
+├── rebotarm_bringup/
+│   ├── launch/
+│   ├── config/
+│   ├── description/
+│   └── rviz/
+├── rebotarm_moveit_config/
+│   ├── config/
+│   └── launch/
+├── rebotarm_moveit_demos/
+│   ├── config/
+│   ├── launch/
+│   └── rebotarm_moveit_demos/
+├── rebotarm_mujoco_rs/
+└── rebotarm_agent/
 ```
 
 ---
@@ -317,10 +319,10 @@ Examples are installed as ROS2 executables and can be launched with `ros2 run`.
 Source files:
 
 ```text
-src/rebotarmcontroller/rebotarmcontroller/examples/move_to.py
-src/rebotarmcontroller/rebotarmcontroller/examples/move_to_pose.py
-src/rebotarmcontroller/rebotarmcontroller/examples/gravity_compensation.py
-src/rebotarmcontroller/rebotarmcontroller/examples/gripper_control.py
+rebotarmcontroller/rebotarmcontroller/examples/move_to.py
+rebotarmcontroller/rebotarmcontroller/examples/move_to_pose.py
+rebotarmcontroller/rebotarmcontroller/examples/gravity_compensation.py
+rebotarmcontroller/rebotarmcontroller/examples/gripper_control.py
 ```
 
 ### move_to.py
@@ -375,7 +377,7 @@ q / quit    quit
 
 ## API Reference
 
-The full ROS2 API is documented in [API_zh.md](API_zh.md).
+The full ROS2 API is documented in [API_zh.md](docs/API_zh.md).
 
 It includes:
 
@@ -553,8 +555,8 @@ ros2 launch rebotarm_moveit_demos draw_square.launch.py
 Default parameters:
 
 ```text
-src/rebotarm_moveit_demos/config/draw_square.yaml
-src/rebotarm_moveit_demos/config/draw_square_rs.yaml
+rebotarm_moveit_demos/config/draw_square.yaml
+rebotarm_moveit_demos/config/draw_square_rs.yaml
 ```
 
 Common parameters:
@@ -580,8 +582,8 @@ ros2 launch rebotarm_moveit_demos pick_place.launch.py
 Default parameters:
 
 ```text
-src/rebotarm_moveit_demos/config/pick_place.yaml
-src/rebotarm_moveit_demos/config/pick_place_rs.yaml
+rebotarm_moveit_demos/config/pick_place.yaml
+rebotarm_moveit_demos/config/pick_place_rs.yaml
 ```
 
 Common parameters:
