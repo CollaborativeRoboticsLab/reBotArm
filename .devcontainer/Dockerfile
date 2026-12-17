@@ -53,3 +53,5 @@ WORKDIR /home/$USERNAME/colcon_ws/src
 RUN git clone https://github.com/CollaborativeRoboticsLab/reBotArm-monitor.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/grasping.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_rebotarm.git
+RUN git clone https://github.com/CollaborativeRoboticsLab/Star-Arm-102.git
+RUN git clone https://github.com/CollaborativeRoboticsLab/lerobot.git
